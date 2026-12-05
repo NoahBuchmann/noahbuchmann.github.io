@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Näherungsverfahren im Vergleich</title>
+  <title>Quadratwurzel näherungsweise bestimmen</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -310,23 +310,6 @@
       box-shadow: inset 0 0 0 2px #2563eb;
     }
 
-    /* Tab-Leiste */
-    .tab-btn {
-      transition: all 0.15s ease;
-    }
-    .tab-btn.tab-active {
-      background-color: #0f172a;
-      color: #ffffff;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
-    }
-    .tab-btn:not(.tab-active) {
-      color: #475569;
-    }
-    .tab-btn:not(.tab-active):hover {
-      background-color: #f1f5f9;
-      color: #0f172a;
-    }
-
     /* Touch-Tastenfeld */
     .keypad-btn {
       min-height: 48px;
@@ -369,6 +352,17 @@
       color: #6d28d9;
       font-weight: 700;
       background-color: #f5f3ff;
+    }
+
+    .grid-cell-span.partial-pad-zero {
+      color: #64748b;
+    }
+
+    .grid-cell-span.carry-question-hint {
+      color: #8b5cf6;
+      opacity: 0.75;
+      font-weight: 700;
+      cursor: default;
     }
 
     .kaestchen-cell.result-editable-cell {
@@ -466,42 +460,13 @@
 <body class="bg-slate-100 text-slate-800 min-h-screen">
   <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3">
 
-    <!-- Kompakte gemeinsame Kopfleiste: 3 Fenster-Tabs + kurzes Ziel + Link-Icon -->
-    <header class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
-      <!-- Fenster-Auswahl (Zustände bleiben beim Wechseln vollständig erhalten) -->
-      <nav id="main-tabs-nav" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200" aria-label="Verfahren wechseln">
-        <button
-          type="button"
-          id="tab-btn-trial"
-          data-tab="trial"
-          class="tab-btn tab-active inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold"
-        >
-          <span>1. Ausprobieren</span>
-          <span id="tab-badge-trial" class="font-grid text-[11px] px-1.5 py-0.5 rounded-md bg-white/20 text-current">0</span>
-        </button>
+    <!-- Kompakte gemeinsame Kopfleiste: Titel + Ziel als Wurzel -->
+    <header class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2">
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Quadratwurzel näherungsweise bestimmen</h1>
+      </div>
 
-        <button
-          type="button"
-          id="tab-btn-bisection"
-          data-tab="bisection"
-          class="tab-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold"
-        >
-          <span>2. Intervallhalbierung</span>
-          <span id="tab-badge-bisection" class="font-grid text-[11px] px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700">0</span>
-        </button>
-
-        <button
-          type="button"
-          id="tab-btn-heron"
-          data-tab="heron"
-          class="tab-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold"
-        >
-          <span>3. Heron-Verfahren</span>
-          <span id="tab-badge-heron" class="font-grid text-[11px] px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700">0</span>
-        </button>
-      </nav>
-
-      <!-- Kompakte Zielzahl (als große Wurzel) + Link-Icon -->
+      <!-- Kompakte Zielzahl (als große Wurzel) -->
       <div class="flex items-center gap-2">
         <label for="global-target-input" class="text-xs font-bold uppercase tracking-wide text-indigo-700">Ziel</label>
         <div class="radical-input-wrap" title="Zielwert unter der Wurzel eingeben (z. B. 2, 3, 2,5 oder 7/9)">
@@ -521,15 +486,6 @@
             />
           </div>
         </div>
-        <button
-          type="button"
-          id="btn-open-share-modal"
-          class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-sm flex items-center justify-center transition shrink-0"
-          title="Link / QR-Code für Arbeitsblatt"
-          aria-label="Link / QR-Code für Arbeitsblatt"
-        >
-          🔗
-        </button>
         <span id="global-target-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg"></span>
       </div>
     </header>
@@ -653,11 +609,6 @@
               </table>
               <canvas id="list-annotation-canvas" class="annotation-canvas"></canvas>
             </div>
-          </div>
-
-          <!-- Dezenter Fußhinweis -->
-          <div id="trial-list-footer-hint" class="px-3.5 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500">
-            Zeile antippen → Rechnung rechts anzeigen · Ziffernänderung blau
           </div>
         </aside>
 
@@ -801,7 +752,7 @@
           </div>
 
           <div id="code-present-box" class="hidden flex items-center gap-2">
-            <div id="code-display-value" class="flex-1 px-3 py-2 rounded-xl bg-white border border-indigo-200 font-grid text-xl sm:text-2xl font-bold tracking-wider text-center text-indigo-950 select-all"></div>
+            <div id="code-display-value" class="flex-1 min-w-0 break-all px-3 py-2 rounded-xl bg-white border border-indigo-200 font-grid text-xl sm:text-2xl font-bold tracking-wider text-center text-indigo-950 select-all"></div>
             <button
               type="button"
               id="btn-copy-code"
@@ -841,393 +792,6 @@
       </div>
     </div>
 
-    <!-- Modal: Link & QR-Code-Vorlage für Arbeitsblätter -->
-    <div id="share-modal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
-      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full p-5 space-y-4">
-        <div class="flex items-center justify-between gap-3">
-          <h3 id="share-modal-title" class="text-base font-bold text-slate-900">Link / QR-Code für Arbeitsblatt</h3>
-          <button type="button" id="btn-close-share-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition">✕</button>
-        </div>
-
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Mit den URL-Parametern kannst du das Arbeitsblatt für Aufgaben oder Hausaufgaben (z. B. <span class="font-grid font-semibold">?ziel=3</span>, <span class="font-grid font-semibold">?ziel=18</span> oder <span class="font-grid font-semibold">?ziel=3/2</span>) direkt passend voreinstellen und diesen Link als QR-Code nutzen.
-        </p>
-
-        <div class="space-y-3">
-          <div>
-            <label for="share-target-input" class="block text-xs font-bold text-slate-700 mb-1">Zielzahl oder Bruch (a² =)</label>
-            <input
-              type="text"
-              id="share-target-input"
-              value="2"
-              placeholder="z. B. 2, 3, 18, 3/2"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none font-grid text-sm font-bold text-slate-900"
-            />
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
-              <input type="checkbox" id="share-only-trial" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              Nur Tab „1. Ausprobieren“ anzeigen (<code>only=trial</code>)
-            </label>
-          </div>
-
-          <div>
-            <label for="share-url-output" class="block text-xs font-bold text-slate-700 mb-1">Fertiger Link</label>
-            <div class="flex gap-2">
-              <input
-                type="text"
-                id="share-url-output"
-                readonly
-                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-slate-100 font-grid text-xs text-slate-800 select-all outline-none"
-              />
-              <button
-                type="button"
-                id="btn-copy-share-url"
-                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shrink-0"
-              >
-                Link kopieren
-              </button>
-            </div>
-            <div id="share-copy-status" class="hidden mt-1.5 text-xs font-medium text-emerald-700">✓ Link in die Zwischenablage kopiert.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- FENSTER 2: INTERVALLHALBIERUNGSVERFAHREN                            -->
-    <!-- =================================================================== -->
-    <div id="view-bisection" class="hidden space-y-3">
-      <!-- Kompakte Steuerleiste -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-4 py-2.5">
-        <form id="bisection-start-form" class="flex flex-wrap items-center justify-between gap-2.5" novalidate>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Startintervall</span>
-            <span class="font-grid text-slate-400 font-bold">[</span>
-            <input
-              type="text"
-              id="bisection-a0-input"
-              value="1"
-              inputmode="decimal"
-              class="w-20 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none font-grid text-sm font-bold text-center text-slate-900"
-            />
-            <span class="font-grid text-slate-400 font-bold">;</span>
-            <input
-              type="text"
-              id="bisection-b0-input"
-              value="2"
-              inputmode="decimal"
-              class="w-20 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none font-grid text-sm font-bold text-center text-slate-900"
-            />
-            <span class="font-grid text-slate-400 font-bold">]</span>
-            <button
-              type="submit"
-              class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition"
-            >
-              Starten
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              id="btn-bisection-auto"
-              class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs sm:text-sm font-semibold transition shadow-sm"
-            >
-              1 Schritt (auto)
-            </button>
-            <button
-              type="button"
-              id="btn-bisection-auto5"
-              class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 disabled:opacity-45 text-blue-800 border border-blue-200 text-xs sm:text-sm font-semibold transition"
-            >
-              +5 Schritte
-            </button>
-          </div>
-        </form>
-        <div id="bisection-start-error" class="hidden mt-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200"></div>
-      </div>
-
-      <!-- 16:9 Hauptbereich Fenster 2 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-
-        <!-- LINKS: Alle Halbierungsschritte kommagerecht -->
-        <aside class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <h2 class="text-sm font-bold text-slate-900">Schritte</h2>
-              <span id="bisection-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">0</span>
-            </div>
-            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
-              <input type="checkbox" id="toggle-bisection-diff" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              Abstand
-            </label>
-          </div>
-
-          <div class="overflow-x-auto max-h-[62vh] overflow-y-auto">
-            <table class="w-full text-left border-collapse">
-              <thead class="sticky top-0 bg-slate-50 z-10 border-b border-slate-200">
-                <tr class="text-[11px] uppercase tracking-wider text-slate-500">
-                  <th class="py-2 pl-3 pr-2 font-semibold">#</th>
-                  <th class="py-2 px-2 font-semibold">Mitte m</th>
-                  <th class="py-2 px-2 font-semibold">m²</th>
-                  <th id="th-bisection-diff" class="py-2 pl-2 pr-3 font-semibold text-right hidden">Abstand</th>
-                </tr>
-              </thead>
-              <tbody id="bisection-tbody" class="divide-y divide-slate-100"></tbody>
-              <tfoot id="bisection-tfoot" class="sticky bottom-0"></tfoot>
-            </table>
-          </div>
-
-          <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-            <span class="inline-flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-100 border border-emerald-500 inline-block"></span>
-              <span class="text-emerald-800 font-semibold">Aktuell beste</span>
-            </span>
-            <span class="inline-flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-50 border border-emerald-300 inline-block"></span>
-              <span>Vorherige beste</span>
-            </span>
-            <span class="inline-flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-sm bg-white border border-slate-300 inline-block"></span>
-              <span>Zwischenschritt</span>
-            </span>
-          </div>
-        </aside>
-
-        <!-- RECHTS: Zahlenstrahl-Zoom + Interaktive Hälftenwahl -->
-        <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-          <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                Aktuelles Intervall
-              </span>
-              <span id="bisection-interval-heading" class="font-grid text-sm sm:text-base font-bold text-slate-900">
-                [1 ; 2]
-              </span>
-            </div>
-            <span id="bisection-width-badge" class="font-grid text-xs text-slate-500">
-              Breite: 1
-            </span>
-          </div>
-
-          <!-- Zahlenstrahl-Visualisierung -->
-          <div class="p-4 sm:p-5 grid-canvas border-b border-slate-200 space-y-4">
-            <!-- Übersicht Startintervall -->
-            <div class="bg-white/95 rounded-xl border border-slate-200 p-3">
-              <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
-                <span class="font-semibold">Ausschnitt im Startintervall</span>
-                <span id="bisection-zoom-label" class="font-grid">100 %</span>
-              </div>
-              <svg id="bisection-overview-svg" viewBox="0 0 600 34" class="w-full h-8 overflow-visible"></svg>
-            </div>
-
-            <!-- Gezoomter aktueller Zahlenstrahl -->
-            <div class="bg-white/95 rounded-xl border border-blue-100 p-4 shadow-sm">
-              <svg id="bisection-zoom-svg" viewBox="0 0 640 135" class="w-full h-auto overflow-visible"></svg>
-            </div>
-          </div>
-
-          <!-- Aktueller Rechenschritt & Auswahl der Hälfte -->
-          <div class="p-4 sm:p-5 space-y-4 bg-white">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
-                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Mitte berechnen</div>
-                <div id="bisection-mid-formula" class="font-grid text-sm sm:text-base font-bold text-slate-900 mt-1 break-all">
-                  m = (1 + 2) : 2 = 1,5
-                </div>
-              </div>
-
-              <div class="rounded-xl bg-blue-50/60 border border-blue-200 p-3.5">
-                <div class="text-[11px] font-bold uppercase tracking-wide text-blue-700">Quadrieren &amp; Vergleichen</div>
-                <div id="bisection-sq-formula" class="font-grid text-sm sm:text-base font-bold text-blue-950 mt-1 break-all">
-                  m² = 2,25 &gt; 2
-                </div>
-              </div>
-            </div>
-
-            <!-- Interaktive Entscheidung: Welche Hälfte? -->
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                id="btn-choose-left"
-                class="flex-1 min-w-[210px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold text-sm transition shadow-sm"
-              >
-                <span>← Linke Hälfte wählen</span>
-                <span id="label-left-interval" class="font-grid text-xs opacity-85">[1 ; 1,5]</span>
-              </button>
-
-              <button
-                type="button"
-                id="btn-choose-right"
-                class="flex-1 min-w-[210px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold text-sm transition shadow-sm"
-              >
-                <span>Rechte Hälfte wählen →</span>
-                <span id="label-right-interval" class="font-grid text-xs opacity-85">[1,5 ; 2]</span>
-              </button>
-            </div>
-
-            <div id="bisection-feedback" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border"></div>
-          </div>
-        </section>
-      </div>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- FENSTER 3: HERON-VERFAHREN                                          -->
-    <!-- =================================================================== -->
-    <div id="view-heron" class="hidden space-y-3">
-      <!-- Kompakte Steuerleiste -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-4 py-2.5">
-        <form id="heron-start-form" class="flex flex-wrap items-center justify-between gap-2.5" novalidate>
-          <div class="flex flex-wrap items-center gap-2">
-            <label for="heron-a0-input" class="text-xs font-bold uppercase tracking-wide text-slate-500">Startseite a₀</label>
-            <input
-              type="text"
-              id="heron-a0-input"
-              value="2"
-              inputmode="decimal"
-              class="w-24 px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none font-grid text-sm font-bold text-center text-slate-900"
-            />
-            <button
-              type="submit"
-              class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition"
-            >
-              Starten
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            <!-- Anzeige-Genauigkeit -->
-            <div class="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-xs">
-              <span class="px-2 text-[11px] font-medium text-slate-500">Stellen:</span>
-              <button type="button" data-heron-dec="8" class="heron-dec-btn px-2 py-1 rounded-md font-semibold text-slate-600 transition">8</button>
-              <button type="button" data-heron-dec="12" class="heron-dec-btn px-2 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm transition">12</button>
-              <button type="button" data-heron-dec="16" class="heron-dec-btn px-2 py-1 rounded-md font-semibold text-slate-600 transition">16</button>
-            </div>
-          </div>
-        </form>
-        <div id="heron-start-error" class="hidden mt-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200"></div>
-      </div>
-
-      <!-- 16:9 Hauptbereich Fenster 3 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-
-        <!-- LINKS: Alle Heron-Schritte kommagerecht -->
-        <aside class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <h2 class="text-sm font-bold text-slate-900">Schritte</h2>
-              <span id="heron-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">0</span>
-            </div>
-            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
-              <input type="checkbox" id="toggle-heron-diff" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              Abstand
-            </label>
-          </div>
-
-          <div class="overflow-x-auto max-h-[62vh] overflow-y-auto">
-            <table class="w-full text-left border-collapse">
-              <thead class="sticky top-0 bg-slate-50 z-10 border-b border-slate-200">
-                <tr class="text-[11px] uppercase tracking-wider text-slate-500">
-                  <th class="py-2 pl-3 pr-2 font-semibold">#</th>
-                  <th class="py-2 px-2 font-semibold">Seite aₙ</th>
-                  <th class="py-2 px-2 font-semibold">aₙ²</th>
-                  <th id="th-heron-diff" class="py-2 pl-2 pr-3 font-semibold text-right hidden">Abstand</th>
-                </tr>
-              </thead>
-              <tbody id="heron-tbody" class="divide-y divide-slate-100"></tbody>
-              <tfoot id="heron-tfoot" class="sticky bottom-0"></tfoot>
-            </table>
-          </div>
-
-          <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-            <span class="inline-flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-100 border border-emerald-500 inline-block"></span>
-              <span class="text-emerald-800 font-semibold">Aktuell beste</span>
-            </span>
-            <span class="inline-flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-50 border border-emerald-300 inline-block"></span>
-              <span>Vorherige beste</span>
-            </span>
-          </div>
-        </aside>
-
-        <!-- RECHTS: Geometrische Rechteck-zu-Quadrat-Ansicht + Rechenschritt -->
-        <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-          <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                Rechteck → Quadrat
-              </span>
-              <span id="heron-area-heading" class="font-grid text-sm sm:text-base font-bold text-slate-900">
-                A = a · b = 2
-              </span>
-            </div>
-            <span id="heron-matching-digits" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-              Startrechteck
-            </span>
-          </div>
-
-          <!-- Geometrie + Seitenvergleich -->
-          <div class="p-4 sm:p-5 grid-canvas border-b border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <!-- SVG Rechteck -->
-            <div class="md:col-span-6 bg-white/95 rounded-xl border border-blue-100 p-3 shadow-sm flex items-center justify-center">
-              <svg id="heron-rect-svg" viewBox="-32 0 376 225" class="w-full max-w-[350px] h-auto overflow-visible"></svg>
-            </div>
-
-            <!-- Seiten a_n und b_n untereinander (gleiche Ziffern markiert) -->
-            <div class="md:col-span-6 space-y-2.5">
-              <div class="bg-white/95 rounded-xl border border-slate-200 p-3.5 space-y-2">
-                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Aktuelle Seitenlängen</div>
-                <div class="space-y-1.5 font-grid text-sm sm:text-base">
-                  <div class="flex items-baseline gap-2">
-                    <span class="text-xs font-bold text-blue-700 w-10 whitespace-nowrap shrink-0" id="heron-cur-a-lbl">a₀ =</span>
-                    <span id="heron-cur-a-val" class="font-bold text-slate-900 break-all">2</span>
-                  </div>
-                  <div class="flex items-baseline gap-2">
-                    <span class="text-xs font-bold text-indigo-700 w-10 whitespace-nowrap shrink-0" id="heron-cur-b-lbl">b₀ =</span>
-                    <span id="heron-cur-b-val" class="font-bold text-slate-900 break-all">1</span>
-                  </div>
-                </div>
-                <div id="heron-interval-note" class="text-[11px] text-slate-500 pt-1 border-t border-slate-100">
-                  Grün markiert: Ziffern, bei denen a und b schon übereinstimmen.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Nächster Schritt & Button -->
-          <div class="p-4 sm:p-5 space-y-4 bg-white">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
-                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Mittelwert (neue Seite a)</div>
-                <div id="heron-next-a-formula" class="font-grid text-xs sm:text-sm font-bold text-slate-900 mt-1 break-all"></div>
-              </div>
-
-              <div class="rounded-xl bg-indigo-50/60 border border-indigo-200 p-3.5">
-                <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">Gegenseite b = Ziel : a</div>
-                <div id="heron-next-b-formula" class="font-grid text-xs sm:text-sm font-bold text-indigo-950 mt-1 break-all"></div>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                id="btn-heron-next"
-                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold text-sm transition shadow-sm"
-              >
-                <span id="heron-next-btn-text">Nächster Heron-Schritt →</span>
-              </button>
-
-              <div id="heron-feedback" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border"></div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-
   </div>
 
   <script>
@@ -1235,12 +799,9 @@
      * GEMEINSAME KONSTANTEN & EXAKTE BIGINT- / BRUCH-HILFSFUNKTIONEN
      * ========================================================================= */
     const MAX_TRIAL_DIGITS = 16;
-    const HERON_INTERNAL_SCALE = 36;
-    const HERON_TEN_SCALE = 10n ** BigInt(HERON_INTERNAL_SCALE);
     const LIST_FONT_MIN = 0;
     const LIST_FONT_MAX = 4;
 
-    let activeTab = 'trial';
     let targetParsed = null;
     let listOverlay = null;
     let gridOverlay = null;
@@ -1526,27 +1087,25 @@
       return { val: sign * parsed.bigVal, scale: parsed.decLength };
     }
 
-    function suggestBisectionBounds(target) {
-      const num = target.approxFloat;
-      if (num < 1) {
-        return { a0: '0', b0: '1' };
+    function trimScaledTrailingZeros(x) {
+      let val = x.val;
+      let scale = x.scale;
+      while (scale > 0 && val % 10n === 0n) {
+        val /= 10n;
+        scale -= 1;
       }
-      let rootFloor = Math.floor(Math.sqrt(num));
-      while (BigInt(rootFloor + 1) * BigInt(rootFloor + 1) * target.den <= target.num) rootFloor++;
-      while (rootFloor > 0 && BigInt(rootFloor) * BigInt(rootFloor) * target.den > target.num) rootFloor--;
-
-      if (BigInt(rootFloor) * BigInt(rootFloor) * target.den === target.num) {
-        return { a0: String(Math.max(0, rootFloor - 1)), b0: String(rootFloor + 1) };
-      }
-      return { a0: String(rootFloor), b0: String(rootFloor + 1) };
+      return { val, scale };
     }
 
-    function suggestHeronStart(target) {
-      const num = target.approxFloat;
-      if (num <= 1) return '1';
-      let c = Math.ceil(Math.sqrt(num));
-      if (BigInt(c) * BigInt(c) * target.den === target.num) return String(c + 1);
-      return String(Math.max(1, c));
+    function midpointExact(a, b) {
+      const s = Math.max(a.scale, b.scale);
+      const av = a.val * (10n ** BigInt(s - a.scale));
+      const bv = b.val * (10n ** BigInt(s - b.scale));
+      const sum = av + bv;
+      if (sum % 2n === 0n) {
+        return trimScaledTrailingZeros({ val: sum / 2n, scale: s });
+      }
+      return trimScaledTrailingZeros({ val: (sum * 10n) / 2n, scale: s + 1 });
     }
 
     /* =========================================================================
@@ -1860,7 +1419,7 @@
       const BASE = BigInt(ALPHABET.length); // 58n
       const TARGET_CHARS = '0123456789,/';
       const NUM_CHARS = '0123456789,-';
-      const MAX_DECODED_ATTEMPTS = 60;
+      const MAX_DECODED_ATTEMPTS = 200;
 
       function computeHash4(acc) {
         let h = 0x811c9dc5;
@@ -2339,45 +1898,6 @@
     })();
 
     /* =========================================================================
-     * TAB-WECHSEL (ALLE 3 ZUSTÄNDE BLEIBEN GESPEICHERT)
-     * ========================================================================= */
-    function switchTab(tabName) {
-      activeTab = tabName;
-
-      const tabs = ['trial', 'bisection', 'heron'];
-      tabs.forEach((t) => {
-        const viewEl = document.getElementById(`view-${t}`);
-        const btnEl = document.getElementById(`tab-btn-${t}`);
-        const badgeEl = document.getElementById(`tab-badge-${t}`);
-
-        if (t === tabName) {
-          viewEl.classList.remove('hidden');
-          btnEl.classList.add('tab-active');
-          badgeEl.className = 'font-grid text-[11px] px-1.5 py-0.5 rounded-md bg-white/20 text-white';
-        } else {
-          viewEl.classList.add('hidden');
-          btnEl.classList.remove('tab-active');
-          badgeEl.className = 'font-grid text-[11px] px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700';
-        }
-      });
-
-      if (tabName === 'trial') {
-        requestAnimationFrame(() => {
-          applyGridSize();
-          if (listOverlay) listOverlay.redraw();
-          if (gridOverlay) gridOverlay.redraw();
-        });
-      }
-    }
-
-    function updateTabBadges() {
-      document.getElementById('tab-badge-trial').textContent = String(trialState.attempts.length);
-      document.getElementById('tab-badge-bisection').textContent = String(bisectionState.steps.length);
-      const heronStepCount = Math.max(0, heronState.steps.length - 1);
-      document.getElementById('tab-badge-heron').textContent = String(heronStepCount);
-    }
-
-    /* =========================================================================
      * FENSTER 1: AUSPROBIEREN (SCHRIFTLICHES QUADRIEREN)
      * ========================================================================= */
     const trialState = {
@@ -2587,14 +2107,19 @@
         };
       }
 
-      // 2. Teilproduktzeilen
+      // 2. Teilproduktzeilen (inkl. angehängter Endnullen rechts)
       const plusCol = Math.max(0, minPartialOrResultBase + extraLeftCols - 1);
       const partialRows = rawPartials.map((p, rowIdx) => {
-        const cells = Array.from({ length: totalCols }, () => ({ char: '', isPlus: false }));
+        const cells = Array.from({ length: totalCols }, () => ({ char: '', isPlus: false, isPadZero: false }));
         const startCol = extraLeftCols + p.startColBase;
+        const endCol = extraLeftCols + p.endColBase;
 
         for (let k = 0; k < p.prodStr.length; k++) {
           cells[startCol + k].char = p.prodStr[k];
+        }
+        for (let col = endCol + 1; col <= lastCol; col++) {
+          cells[col].char = '0';
+          cells[col].isPadZero = true;
         }
         if (!singleDigitMode && rowIdx >= 1 && cells[plusCol].char === '') {
           cells[plusCol].isPlus = true;
@@ -2614,7 +2139,7 @@
 
         for (let r = 0; r < partialRows.length; r++) {
           const ch = partialRows[r].cells[col].char;
-          if (ch !== '') {
+          if (ch !== '' && !partialRows[r].cells[col].isPadZero) {
             const val = parseInt(ch, 10);
             digitsInCol.push(val);
             colSum += val;
@@ -2697,7 +2222,6 @@
         syncKeypadTargetUI();
         renderTrialActiveGrid();
         renderTrialHistory();
-        updateTabBadges();
         updateGridNavArrows();
         return;
       }
@@ -2752,7 +2276,6 @@
       renderTrialActiveGrid();
       renderTrialHistory();
       if (listOverlay) listOverlay.pruneMissingAnchors();
-      updateTabBadges();
       updateGridNavArrows();
     }
 
@@ -2889,7 +2412,7 @@
             } else {
               html += `
                 <td class="kaestchen-cell" data-col="${colIdx}">
-                  <span class="grid-cell-span" data-col="${colIdx}" data-kind="partial" data-partial-idx="${pIdx}">${cell.char}</span>
+                  <span class="grid-cell-span ${cell.isPadZero ? 'partial-pad-zero' : ''}" data-col="${colIdx}" data-kind="partial" data-partial-idx="${pIdx}">${cell.char}</span>
                 </td>
               `;
             }
@@ -2897,20 +2420,23 @@
           html += `</tr>`;
         });
 
-        // 3. Übertragszeile (während offener Eingabe nur Start-Übertrag & rechte vorgegebene Stellen)
+        // 3. Übertragszeile (während offener Eingabe mit ?-Denkhinweis über vorderen editierbaren Spalten)
+        const firstEditableCol = pending ? pending.editableCols[0] : -1;
         html += `<tr data-row-type="carry">`;
         model.carryRow.forEach((carryVal, colIdx) => {
+          const isCarryQuestion = Boolean(pending && colIdx >= firstEditableCol && colIdx < pending.lastEditableCol);
           const shownCarry = !pending
             ? carryVal
-            : (colIdx >= pending.lastEditableCol ? carryVal : '');
+            : (isCarryQuestion ? '?' : (colIdx >= pending.lastEditableCol ? carryVal : ''));
           const twoDigitClass = shownCarry.length > 1 ? 'carry-two-digits' : '';
           const startHintClass = (pending && colIdx === pending.lastEditableCol && shownCarry !== '')
             ? 'carry-start-hint'
             : '';
+          const questionHintClass = isCarryQuestion ? 'carry-question-hint' : '';
           const canInspect = !pending || colIdx > pending.lastEditableCol;
           html += `
             <td class="kaestchen-cell kaestchen-carry" data-col="${colIdx}">
-              <span class="grid-cell-span carry-digit ${twoDigitClass} ${startHintClass}" data-col="${colIdx}" data-kind="${canInspect ? 'carry' : 'carry-hidden'}">${shownCarry}</span>
+              <span class="grid-cell-span carry-digit ${twoDigitClass} ${startHintClass} ${questionHintClass}" data-col="${colIdx}" data-kind="${canInspect ? 'carry' : 'carry-hidden'}">${shownCarry}</span>
             </td>
           `;
         });
@@ -3423,7 +2949,6 @@
         syncKeypadTargetUI();
         renderTrialActiveGrid();
         renderTrialHistory({ scrollToBottom: true });
-        updateTabBadges();
         updateGridNavArrows();
         setInspectorText('✓ Richtig! In die Versuche übertragen.', 'success');
         triggerGridFlash('success');
@@ -3562,15 +3087,23 @@
       loadErr.classList.add('hidden');
 
       if (trialState.attempts.length === 0) {
+        emptyHint.textContent = 'Berechne zuerst mindestens einen Versuch, um einen Code zu erhalten.';
         emptyHint.classList.remove('hidden');
         presentBox.classList.add('hidden');
         metaEl.textContent = '0 Versuche';
       } else {
-        const encoded = TrialCodeCodec.encode(trialState.attempts, targetParsed);
-        emptyHint.classList.add('hidden');
-        presentBox.classList.remove('hidden');
-        valEl.textContent = encoded.formatted;
-        metaEl.textContent = `${encoded.raw.length} Zeichen · ${trialState.attempts.length} ${trialState.attempts.length === 1 ? 'Versuch' : 'Versuche'}`;
+        try {
+          const encoded = TrialCodeCodec.encode(trialState.attempts, targetParsed);
+          emptyHint.classList.add('hidden');
+          presentBox.classList.remove('hidden');
+          valEl.textContent = encoded.formatted;
+          metaEl.textContent = `${encoded.raw.length} Zeichen · ${trialState.attempts.length} ${trialState.attempts.length === 1 ? 'Versuch' : 'Versuche'}`;
+        } catch (err) {
+          emptyHint.textContent = 'Für diese Versuchsreihe konnte kein Kurzcode erzeugt werden.';
+          emptyHint.classList.remove('hidden');
+          presentBox.classList.add('hidden');
+          metaEl.textContent = `${trialState.attempts.length} Versuche`;
+        }
       }
 
       modal.classList.remove('hidden');
@@ -3613,670 +3146,8 @@
       syncKeypadTargetUI();
       renderTrialActiveGrid();
       renderTrialHistory({ scrollToBottom: true });
-      updateTabBadges();
       updateGridNavArrows();
       return { error: null };
-    }
-
-    /* =========================================================================
-     * FENSTER 2: INTERVALLHALBIERUNGSVERFAHREN (EXAKTE BIGINT-ARITHMETIK)
-     * ========================================================================= */
-    const MAX_BISECTION_STEPS = 30;
-
-    const bisectionState = {
-      a0: { val: 1n, scale: 0 },
-      b0: { val: 2n, scale: 0 },
-      a: { val: 1n, scale: 0 },
-      b: { val: 2n, scale: 0 },
-      steps: [],
-      bestStepNum: null,
-      exactHit: false,
-      showDiffColumn: false
-    };
-
-    function trimScaledTrailingZeros(x) {
-      let val = x.val;
-      let scale = x.scale;
-      while (scale > 0 && val % 10n === 0n) {
-        val /= 10n;
-        scale -= 1;
-      }
-      return { val, scale };
-    }
-
-    function midpointExact(a, b) {
-      const s = Math.max(a.scale, b.scale);
-      const av = a.val * (10n ** BigInt(s - a.scale));
-      const bv = b.val * (10n ** BigInt(s - b.scale));
-      const sum = av + bv;
-      if (sum % 2n === 0n) {
-        return trimScaledTrailingZeros({ val: sum / 2n, scale: s });
-      }
-      return trimScaledTrailingZeros({ val: (sum * 10n) / 2n, scale: s + 1 });
-    }
-
-    function squareExact(x) {
-      return trimScaledTrailingZeros({ val: x.val * x.val, scale: x.scale * 2 });
-    }
-
-    function scaledToFloat(x) {
-      return Number(x.val) / Math.pow(10, x.scale);
-    }
-
-    function initBisection(rawA, rawB) {
-      const errEl = document.getElementById('bisection-start-error');
-      const pA = parseAndValidateInput(rawA, { allowNegative: false, maxDigits: 10, label: 'a₀' });
-      const pB = parseAndValidateInput(rawB, { allowNegative: false, maxDigits: 10, label: 'b₀' });
-
-      if (pA.error || pB.error) {
-        errEl.textContent = pA.error || pB.error;
-        errEl.classList.remove('hidden');
-        return false;
-      }
-
-      const a = trimScaledTrailingZeros(parsedToScaled(pA));
-      const b = trimScaledTrailingZeros(parsedToScaled(pB));
-
-      if (compareScaled(a, b) >= 0) {
-        errEl.textContent = 'Es muss a₀ < b₀ gelten.';
-        errEl.classList.remove('hidden');
-        return false;
-      }
-
-      const aSq = squareExact(a);
-      const bSq = squareExact(b);
-
-      if (compareScaledToTarget(aSq, targetParsed) > 0 || compareScaledToTarget(bSq, targetParsed) < 0) {
-        errEl.textContent = `Das Ziel ${targetParsed.displayValue} muss zwischen a₀² (${formatScaledBigInt(aSq.val, aSq.scale, { trimZeros: true })}) und b₀² (${formatScaledBigInt(bSq.val, bSq.scale, { trimZeros: true })}) liegen.`;
-        errEl.classList.remove('hidden');
-        return false;
-      }
-
-      errEl.classList.add('hidden');
-      bisectionState.a0 = a;
-      bisectionState.b0 = b;
-      bisectionState.a = a;
-      bisectionState.b = b;
-      bisectionState.steps = [];
-      bisectionState.bestStepNum = null;
-      bisectionState.exactHit = false;
-
-      document.getElementById('bisection-feedback').classList.add('hidden');
-      renderBisection();
-      updateTabBadges();
-      return true;
-    }
-
-    function performBisectionChoice(choice) {
-      if (bisectionState.exactHit || bisectionState.steps.length >= MAX_BISECTION_STEPS) return;
-
-      const a = bisectionState.a;
-      const b = bisectionState.b;
-      const m = midpointExact(a, b);
-      const mSq = squareExact(m);
-      const cmp = compareScaledToTarget(mSq, targetParsed);
-      const diff = absDiffToTargetRational(mSq, targetParsed);
-
-      const feedbackEl = document.getElementById('bisection-feedback');
-
-      if (cmp === 0) {
-        recordBisectionStep(a, b, m, mSq, diff, 'equal');
-        bisectionState.a = m;
-        bisectionState.b = m;
-        bisectionState.exactHit = true;
-        showBisectionFeedback(`✓ Exakt getroffen: ${formatScaledBigInt(m.val, m.scale, { trimZeros: true })}² = ${targetParsed.displayValue}`, 'success');
-        renderBisection();
-        updateTabBadges();
-        return;
-      }
-
-      const correctSide = cmp > 0 ? 'left' : 'right';
-      const chosenSide = choice === 'auto' ? correctSide : choice;
-
-      if (chosenSide !== correctSide) {
-        const mDisp = formatScaledBigInt(m.val, m.scale, { trimZeros: true, maxDec: 10 });
-        const mSqDisp = formatScaledBigInt(mSq.val, mSq.scale, { trimZeros: true, maxDec: 12 });
-        if (cmp > 0) {
-          showBisectionFeedback(`✕ Da m² = ${mSqDisp} größer als ${targetParsed.displayValue} ist, liegt die gesuchte Zahl links von ${mDisp} (linke Hälfte).`, 'error');
-        } else {
-          showBisectionFeedback(`✕ Da m² = ${mSqDisp} kleiner als ${targetParsed.displayValue} ist, liegt die gesuchte Zahl rechts von ${mDisp} (rechte Hälfte).`, 'error');
-        }
-        return;
-      }
-
-      recordBisectionStep(a, b, m, mSq, diff, cmp > 0 ? 'larger' : 'smaller');
-
-      if (correctSide === 'left') {
-        bisectionState.b = m;
-      } else {
-        bisectionState.a = m;
-      }
-
-      feedbackEl.classList.add('hidden');
-      renderBisection();
-      updateTabBadges();
-    }
-
-    function recordBisectionStep(a, b, m, mSq, diff, relation) {
-      const stepNum = bisectionState.steps.length + 1;
-      let isBetter = false;
-
-      if (bisectionState.bestStepNum === null) {
-        isBetter = true;
-      } else {
-        const prevBest = bisectionState.steps.find((s) => s.stepNum === bisectionState.bestStepNum);
-        if (prevBest && compareRationals(diff, prevBest.diff) < 0) {
-          isBetter = true;
-        }
-      }
-
-      bisectionState.steps.push({
-        stepNum,
-        a,
-        b,
-        m,
-        mSq,
-        diff,
-        relation,
-        wasEverBest: isBetter
-      });
-
-      if (isBetter) {
-        bisectionState.bestStepNum = stepNum;
-      }
-    }
-
-    function showBisectionFeedback(message, type) {
-      const el = document.getElementById('bisection-feedback');
-      el.classList.remove(
-        'hidden',
-        'bg-emerald-50', 'text-emerald-900', 'border-emerald-200',
-        'bg-rose-50', 'text-rose-900', 'border-rose-200'
-      );
-      if (type === 'success') el.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
-      else el.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
-      el.textContent = message;
-    }
-
-    function renderBisection() {
-      const a = bisectionState.a;
-      const b = bisectionState.b;
-      const m = midpointExact(a, b);
-      const mSq = squareExact(m);
-      const aSq = squareExact(a);
-      const bSq = squareExact(b);
-      const width = absDiffScaled(b, a);
-
-      const aDisp = formatScaledBigInt(a.val, a.scale, { trimZeros: true, maxDec: 10 });
-      const bDisp = formatScaledBigInt(b.val, b.scale, { trimZeros: true, maxDec: 10 });
-      const mDisp = formatScaledBigInt(m.val, m.scale, { trimZeros: true, maxDec: 10 });
-      const mSqDisp = formatScaledBigInt(mSq.val, mSq.scale, { trimZeros: true, maxDec: 12 });
-      const widthDisp = formatScaledBigInt(width.val, width.scale, { trimZeros: true, maxDec: 10 });
-
-      document.getElementById('bisection-interval-heading').textContent = `[${aDisp} ; ${bDisp}]`;
-      document.getElementById('bisection-width-badge').textContent = `Breite: ${widthDisp}`;
-      document.getElementById('bisection-count-badge').textContent = String(bisectionState.steps.length);
-
-      const cmp = compareScaledToTarget(mSq, targetParsed);
-      const relSymbol = cmp > 0 ? '>' : cmp < 0 ? '<' : '=';
-
-      document.getElementById('bisection-mid-formula').textContent = `m = (${aDisp} + ${bDisp}) : 2 = ${mDisp}`;
-      document.getElementById('bisection-sq-formula').textContent = `m² = ${mSqDisp} ${relSymbol} ${targetParsed.displayValue}`;
-
-      document.getElementById('label-left-interval').textContent = `[${aDisp} ; ${mDisp}]`;
-      document.getElementById('label-right-interval').textContent = `[${mDisp} ; ${bDisp}]`;
-
-      const disabled = bisectionState.exactHit || bisectionState.steps.length >= MAX_BISECTION_STEPS;
-      document.getElementById('btn-choose-left').disabled = disabled;
-      document.getElementById('btn-choose-right').disabled = disabled;
-      document.getElementById('btn-bisection-auto').disabled = disabled;
-      document.getElementById('btn-bisection-auto5').disabled = disabled;
-
-      const a0f = scaledToFloat(bisectionState.a0);
-      const b0f = scaledToFloat(bisectionState.b0);
-      const af = scaledToFloat(a);
-      const bf = scaledToFloat(b);
-      const span0 = Math.max(1e-12, b0f - a0f);
-      const x1 = 24 + ((af - a0f) / span0) * 552;
-      const x2 = 24 + ((bf - a0f) / span0) * 552;
-      const pct = ((bf - af) / span0) * 100;
-      document.getElementById('bisection-zoom-label').textContent =
-        pct >= 1 ? `${pct.toFixed(pct === 100 ? 0 : 1).replace('.', ',')} %` : `${pct.toFixed(3).replace('.', ',')} %`;
-
-      const a0Disp = formatScaledBigInt(bisectionState.a0.val, bisectionState.a0.scale, { trimZeros: true });
-      const b0Disp = formatScaledBigInt(bisectionState.b0.val, bisectionState.b0.scale, { trimZeros: true });
-
-      document.getElementById('bisection-overview-svg').innerHTML = `
-        <line x1="24" y1="12" x2="576" y2="12" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" />
-        <rect x="${x1}" y="6" width="${Math.max(4, x2 - x1)}" height="12" rx="4" fill="#2563eb" />
-        <text x="24" y="32" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748b">${a0Disp}</text>
-        <text x="576" y="32" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748b">${b0Disp}</text>
-      `;
-
-      const aSqDisp = formatScaledBigInt(aSq.val, aSq.scale, { trimZeros: true, maxDec: 8 });
-      const bSqDisp = formatScaledBigInt(bSq.val, bSq.scale, { trimZeros: true, maxDec: 8 });
-
-      const leftHighlight = cmp > 0 ? '#dcfce7' : '#f1f5f9';
-      const rightHighlight = cmp < 0 ? '#dcfce7' : '#f1f5f9';
-
-      document.getElementById('bisection-zoom-svg').innerHTML = `
-        <rect x="44" y="42" width="276" height="24" rx="6" fill="${leftHighlight}" opacity="0.55" />
-        <rect x="320" y="42" width="276" height="24" rx="6" fill="${rightHighlight}" opacity="0.55" />
-        <line x1="44" y1="54" x2="596" y2="54" stroke="#334155" stroke-width="3" stroke-linecap="round" />
-        <line x1="44" y1="38" x2="44" y2="70" stroke="#0f172a" stroke-width="3" />
-        <circle cx="44" cy="54" r="5" fill="#0f172a" />
-        <text x="44" y="24" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0f172a">${aDisp}</text>
-        <text x="44" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">a² = ${aSqDisp}</text>
-        <line x1="320" y1="34" x2="320" y2="74" stroke="#2563eb" stroke-width="3" />
-        <circle cx="320" cy="54" r="6" fill="#2563eb" />
-        <text x="320" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="800" fill="#1d4ed8">m = ${mDisp}</text>
-        <text x="320" y="95" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1d4ed8">m² = ${mSqDisp}</text>
-        <text x="320" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${cmp > 0 ? '#b45309' : cmp < 0 ? '#0369a1' : '#047857'}">
-          (${cmp > 0 ? `zu groß > ${targetParsed.displayValue}` : cmp < 0 ? `zu klein < ${targetParsed.displayValue}` : `exakt = ${targetParsed.displayValue}`})
-        </text>
-        <line x1="596" y1="38" x2="596" y2="70" stroke="#0f172a" stroke-width="3" />
-        <circle cx="596" cy="54" r="5" fill="#0f172a" />
-        <text x="596" y="24" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0f172a">${bDisp}</text>
-        <text x="596" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">b² = ${bSqDisp}</text>
-      `;
-
-      renderBisectionTable();
-    }
-
-    function renderBisectionTable() {
-      const tbody = document.getElementById('bisection-tbody');
-      const tfoot = document.getElementById('bisection-tfoot');
-      const thDiff = document.getElementById('th-bisection-diff');
-      thDiff.classList.toggle('hidden', !bisectionState.showDiffColumn);
-
-      const MAX_DISP_DEC = 12;
-      let maxDec = targetParsed.isFraction ? 0 : Math.min(MAX_DISP_DEC, targetParsed.decLength);
-      const formattedSteps = bisectionState.steps.map((s) => {
-        const mStr = formatScaledBigInt(s.m.val, s.m.scale, { trimZeros: true, maxDec: 10 });
-        const sqStr = formatScaledBigInt(s.mSq.val, s.mSq.scale, { trimZeros: true, maxDec: MAX_DISP_DEC });
-        const diffStr = formatRationalDecimal(s.diff.num, s.diff.den, MAX_DISP_DEC);
-        const { intPart, decPart } = splitGermanDecimal(sqStr);
-        maxDec = Math.max(maxDec, decPart.length);
-        return { ...s, mStr, intPart, decPart, diffStr };
-      });
-
-      const showCommaColumn = maxDec > 0;
-      let rowsHtml = '';
-
-      if (formattedSteps.length === 0) {
-        rowsHtml = `
-          <tr>
-            <td colspan="4" class="py-6 px-4 text-center text-xs text-slate-400">
-              Wähle rechts die linke oder rechte Hälfte für Schritt 1.
-            </td>
-          </tr>
-        `;
-      } else {
-        formattedSteps.forEach((s) => {
-          const isCurrentBest = s.stepNum === bisectionState.bestStepNum;
-          const isFormerBest = !isCurrentBest && s.wasEverBest;
-
-          let rowClass = 'bg-white border-l-4 border-l-transparent';
-          let textClass = 'text-slate-600';
-          let mClass = 'text-slate-700';
-          let commaClass = 'text-rose-500';
-          let padClass = 'text-slate-300';
-          let badgeHtml = `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-600 font-grid text-[11px] font-bold">${s.stepNum}</span>`;
-
-          if (isCurrentBest) {
-            rowClass = 'bg-emerald-100/85 border-l-4 border-l-emerald-600';
-            textClass = 'text-emerald-800';
-            mClass = 'text-emerald-900 font-bold';
-            commaClass = 'text-emerald-700';
-            padClass = 'text-emerald-300';
-            badgeHtml = `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white font-grid text-[11px] font-bold">${s.stepNum}</span>`;
-          } else if (isFormerBest) {
-            rowClass = 'bg-emerald-50/65 border-l-4 border-l-emerald-300';
-            textClass = 'text-slate-800';
-            mClass = 'text-slate-800 font-semibold';
-            commaClass = 'text-rose-600';
-            padClass = 'text-emerald-200';
-            badgeHtml = `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-200 text-emerald-900 font-grid text-[11px] font-bold">${s.stepNum}</span>`;
-          }
-
-          const alignedSq = buildCommaAlignedCell(
-            s.intPart, s.decPart, maxDec, showCommaColumn, textClass, commaClass, padClass
-          );
-
-          rowsHtml += `
-            <tr class="${rowClass}">
-              <td class="py-2 pl-2.5 pr-1.5 whitespace-nowrap">${badgeHtml}</td>
-              <td class="py-2 px-2 whitespace-nowrap font-grid text-xs sm:text-sm ${mClass}">${s.mStr}</td>
-              <td class="py-2 px-2 whitespace-nowrap">${alignedSq}</td>
-              <td class="py-2 pl-2 pr-3 text-right whitespace-nowrap font-grid text-[11px] ${isCurrentBest ? 'text-emerald-800 font-bold' : 'text-slate-500'} ${bisectionState.showDiffColumn ? '' : 'hidden'}">
-                ${s.diffStr}
-              </td>
-            </tr>
-          `;
-        });
-      }
-
-      tbody.innerHTML = rowsHtml;
-
-      const targetCellHtml = targetParsed.isFraction
-        ? `<span class="font-grid text-xs sm:text-sm font-bold text-indigo-900">${escapeHtml(targetParsed.displayValue)}</span>`
-        : buildCommaAlignedCell(
-            targetParsed.intPart, targetParsed.decPart, maxDec, showCommaColumn,
-            'text-indigo-900', 'text-indigo-600', 'text-indigo-300'
-          );
-
-      tfoot.innerHTML = `
-        <tr class="bg-indigo-50/90 border-t-2 border-indigo-200">
-          <td class="py-2.5 pl-3 pr-2">
-            <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-indigo-600 text-white text-[10px] font-bold">=</span>
-          </td>
-          <td class="py-2.5 px-2 text-xs font-bold text-indigo-900">Ziel</td>
-          <td class="py-2.5 px-2 whitespace-nowrap">${targetCellHtml}</td>
-          <td class="py-2.5 pl-2 pr-3 text-right font-grid text-xs font-bold text-indigo-700 ${bisectionState.showDiffColumn ? '' : 'hidden'}">0</td>
-        </tr>
-      `;
-    }
-
-    /* =========================================================================
-     * FENSTER 3: HERON-VERFAHREN (HOCHPRÄZISE BIGINT-ARITHMETIK)
-     * ========================================================================= */
-    const MAX_HERON_STEPS = 12;
-
-    const heronState = {
-      steps: [],
-      bestStepNum: 0,
-      displayDecimals: 12,
-      showDiffColumn: false,
-      converged: false
-    };
-
-    function targetToHeronBig() {
-      return (targetParsed.num * HERON_TEN_SCALE + targetParsed.den / 2n) / targetParsed.den;
-    }
-
-    function createHeronStepObject(stepNum, aVal, targetBig) {
-      const bVal = (targetBig * HERON_TEN_SCALE + aVal / 2n) / aVal;
-      const aSqVal = (aVal * aVal + HERON_TEN_SCALE / 2n) / HERON_TEN_SCALE;
-      const diffVal = aSqVal >= targetBig ? aSqVal - targetBig : targetBig - aSqVal;
-      return { stepNum, aVal, bVal, aSqVal, diffVal, wasEverBest: false };
-    }
-
-    function initHeron(rawA0) {
-      const errEl = document.getElementById('heron-start-error');
-      const pA0 = parseAndValidateInput(rawA0, { allowNegative: false, allowZero: false, maxDigits: 12, label: 'Startseite a₀' });
-
-      if (pA0.error) {
-        errEl.textContent = pA0.error;
-        errEl.classList.remove('hidden');
-        return false;
-      }
-
-      if (targetParsed.num === 0n) {
-        errEl.textContent = 'Für das Heron-Verfahren muss das Ziel größer als 0 sein.';
-        errEl.classList.remove('hidden');
-        return false;
-      }
-
-      errEl.classList.add('hidden');
-      const targetBig = targetToHeronBig();
-      const a0Val = pA0.bigVal * (10n ** BigInt(HERON_INTERNAL_SCALE - pA0.decLength));
-      const step0 = createHeronStepObject(0, a0Val, targetBig);
-      step0.wasEverBest = true;
-
-      heronState.steps = [step0];
-      heronState.bestStepNum = 0;
-      heronState.converged = step0.diffVal === 0n;
-
-      document.getElementById('heron-feedback').classList.add('hidden');
-      renderHeron();
-      updateTabBadges();
-      return true;
-    }
-
-    function performHeronStep() {
-      if (heronState.converged || heronState.steps.length - 1 >= MAX_HERON_STEPS) return;
-
-      const cur = heronState.steps[heronState.steps.length - 1];
-      const targetBig = targetToHeronBig();
-      const nextA = (cur.aVal + cur.bVal) / 2n;
-      const nextStepNum = cur.stepNum + 1;
-      const nextStep = createHeronStepObject(nextStepNum, nextA, targetBig);
-
-      const prevBest = heronState.steps.find((s) => s.stepNum === heronState.bestStepNum);
-      if (!prevBest || nextStep.diffVal < prevBest.diffVal) {
-        nextStep.wasEverBest = true;
-        heronState.bestStepNum = nextStepNum;
-      }
-
-      heronState.steps.push(nextStep);
-
-      const abDiff = nextStep.aVal >= nextStep.bVal ? nextStep.aVal - nextStep.bVal : nextStep.bVal - nextStep.aVal;
-      if (abDiff <= 10n ** 12n || nextStep.diffVal === 0n) {
-        heronState.converged = true;
-        const fb = document.getElementById('heron-feedback');
-        fb.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border bg-emerald-50 text-emerald-900 border-emerald-200';
-        fb.textContent = `✓ Nach ${nextStepNum} Schritten auf über 20 Nachkommastellen genau!`;
-      }
-
-      renderHeron();
-      updateTabBadges();
-    }
-
-    function highlightMatchingPrefix(strA, strB) {
-      let matchLen = 0;
-      const minLen = Math.min(strA.length, strB.length);
-      while (matchLen < minLen && strA[matchLen] === strB[matchLen]) {
-        matchLen++;
-      }
-      const prefix = strA.slice(0, matchLen);
-      const restA = strA.slice(matchLen);
-      const restB = strB.slice(matchLen);
-
-      const matchingDigitsCount = prefix.replace(',', '').length;
-      const matchingDecCount = prefix.includes(',') ? prefix.split(',')[1].length : 0;
-
-      const htmlA = matchLen > 0
-        ? `<span class="text-emerald-700 bg-emerald-50 rounded px-0.5">${prefix}</span><span>${restA}</span>`
-        : strA;
-      const htmlB = matchLen > 0
-        ? `<span class="text-emerald-700 bg-emerald-50 rounded px-0.5">${prefix}</span><span>${restB}</span>`
-        : strB;
-
-      return { htmlA, htmlB, matchingDigitsCount, matchingDecCount };
-    }
-
-    function renderHeron() {
-      const dec = heronState.displayDecimals;
-      const cur = heronState.steps[heronState.steps.length - 1];
-      if (!cur) return;
-
-      const stepCount = heronState.steps.length - 1;
-      document.getElementById('heron-count-badge').textContent = String(stepCount);
-      document.getElementById('heron-area-heading').textContent = `A = a · b = ${targetParsed.displayValue}`;
-
-      const aStr = formatScaledBigInt(cur.aVal, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: dec });
-      const bStr = formatScaledBigInt(cur.bVal, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: dec });
-
-      const matchInfo = highlightMatchingPrefix(aStr, bStr);
-      document.getElementById('heron-cur-a-lbl').textContent = `a${toSubscript(cur.stepNum)} =`;
-      document.getElementById('heron-cur-b-lbl').textContent = `b${toSubscript(cur.stepNum)} =`;
-      document.getElementById('heron-cur-a-val').innerHTML = matchInfo.htmlA;
-      document.getElementById('heron-cur-b-val').innerHTML = matchInfo.htmlB;
-
-      const matchBadge = document.getElementById('heron-matching-digits');
-      if (cur.stepNum === 0) {
-        matchBadge.textContent = 'Startrechteck';
-      } else if (matchInfo.matchingDecCount > 0) {
-        matchBadge.textContent = `${matchInfo.matchingDecCount} Nachkommastellen sicher`;
-      } else if (matchInfo.matchingDigitsCount > 0) {
-        matchBadge.textContent = `Vorkommastellen stimmen überein`;
-      } else {
-        matchBadge.textContent = `Schritt ${cur.stepNum}`;
-      }
-
-      const targetBig = targetToHeronBig();
-      const previewNextA = (cur.aVal + cur.bVal) / 2n;
-      const previewNextB = (targetBig * HERON_TEN_SCALE + previewNextA / 2n) / previewNextA;
-      const shortA = formatScaledBigInt(cur.aVal, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: Math.min(dec, 6) });
-      const shortB = formatScaledBigInt(cur.bVal, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: Math.min(dec, 6) });
-      const nextAStr = formatScaledBigInt(previewNextA, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: dec });
-      const nextBStr = formatScaledBigInt(previewNextB, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: dec });
-
-      const subNext = toSubscript(cur.stepNum + 1);
-      document.getElementById('heron-next-a-formula').textContent =
-        `a${subNext} = (${shortA} + ${shortB}) : 2 = ${nextAStr}`;
-      document.getElementById('heron-next-b-formula').textContent =
-        `b${subNext} = ${targetParsed.displayValue} : a${subNext} = ${nextBStr}`;
-
-      const btnNext = document.getElementById('btn-heron-next');
-      btnNext.disabled = heronState.converged || stepCount >= MAX_HERON_STEPS;
-      document.getElementById('heron-next-btn-text').textContent = `Schritt ${cur.stepNum + 1} ausführen →`;
-
-      const svgA = formatScaledBigInt(cur.aVal, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: Math.min(dec, 4) });
-      const svgB = formatScaledBigInt(cur.bVal, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: Math.min(dec, 4) });
-      renderHeronRectSVG(cur.aVal, cur.bVal, previewNextA, svgA, svgB);
-
-      renderHeronTable();
-    }
-
-    function renderHeronRectSVG(aVal, bVal, nextAVal, shortA, shortB) {
-      const af = Number(aVal / (10n ** 24n)) / 1e12;
-      const bf = Number(bVal / (10n ** 24n)) / 1e12;
-      const nextAf = Number(nextAVal / (10n ** 24n)) / 1e12;
-
-      const maxDim = Math.max(af, bf, nextAf, 1e-6);
-      const scalePx = 150 / maxDim;
-      const rectW = Math.max(18, Math.min(220, af * scalePx));
-      const rectH = Math.max(18, Math.min(155, bf * scalePx));
-      const sqSide = Math.max(18, Math.min(165, nextAf * scalePx));
-
-      const x0 = Math.round((320 - Math.max(rectW, sqSide)) / 2);
-      const y0 = Math.round((210 - Math.max(rectH, sqSide)) / 2) + 8;
-
-      document.getElementById('heron-rect-svg').innerHTML = `
-        <rect x="${x0}" y="${y0}" width="${rectW}" height="${rectH}" rx="4"
-          fill="#dbeafe" fill-opacity="0.7" stroke="#2563eb" stroke-width="2.5" />
-        <rect x="${x0}" y="${y0}" width="${sqSide}" height="${sqSide}" rx="4"
-          fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 4" />
-        <text x="${x0 + rectW / 2}" y="${y0 + rectH / 2 + 5}" text-anchor="middle"
-          font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1e3a8a">
-          A = ${targetParsed.displayValue}
-        </text>
-        <text x="${x0 + rectW / 2}" y="${y0 - 8}" text-anchor="middle"
-          font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#1d4ed8">
-          a = ${shortA}
-        </text>
-        <text x="${x0 - 8}" y="${y0 + rectH / 2 + 4}" text-anchor="end"
-          font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#4338ca">
-          b = ${shortB}
-        </text>
-      `;
-    }
-
-    function renderHeronTable() {
-      const tbody = document.getElementById('heron-tbody');
-      const tfoot = document.getElementById('heron-tfoot');
-      const thDiff = document.getElementById('th-heron-diff');
-      thDiff.classList.toggle('hidden', !heronState.showDiffColumn);
-
-      const dec = heronState.displayDecimals;
-      let maxDec = targetParsed.isFraction ? 0 : Math.min(dec, targetParsed.decLength);
-
-      const formatted = heronState.steps.map((s) => {
-        const aStr = formatScaledBigInt(s.aVal, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: dec });
-        const sqStr = formatScaledBigInt(s.aSqVal, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: dec });
-        const diffStr = formatScaledBigInt(s.diffVal, HERON_INTERNAL_SCALE, { trimZeros: true, maxDec: dec });
-        const { intPart, decPart } = splitGermanDecimal(sqStr);
-        maxDec = Math.max(maxDec, decPart.length);
-        return { ...s, aStr, intPart, decPart, diffStr };
-      });
-
-      const showCommaColumn = maxDec > 0;
-      let rowsHtml = '';
-
-      formatted.forEach((s) => {
-        const isCurrentBest = s.stepNum === heronState.bestStepNum;
-        const isFormerBest = !isCurrentBest && s.wasEverBest;
-
-        let rowClass = 'bg-white border-l-4 border-l-transparent';
-        let textClass = 'text-slate-600';
-        let aClass = 'text-slate-700';
-        let commaClass = 'text-rose-500';
-        let padClass = 'text-slate-300';
-        let badgeHtml = `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-600 font-grid text-[11px] font-bold">${s.stepNum}</span>`;
-
-        if (isCurrentBest) {
-          rowClass = 'bg-emerald-100/85 border-l-4 border-l-emerald-600';
-          textClass = 'text-emerald-800';
-          aClass = 'text-emerald-900 font-bold';
-          commaClass = 'text-emerald-700';
-          padClass = 'text-emerald-300';
-          badgeHtml = `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white font-grid text-[11px] font-bold">${s.stepNum}</span>`;
-        } else if (isFormerBest) {
-          rowClass = 'bg-emerald-50/65 border-l-4 border-l-emerald-300';
-          textClass = 'text-slate-800';
-          aClass = 'text-slate-800 font-semibold';
-          commaClass = 'text-rose-600';
-          padClass = 'text-emerald-200';
-          badgeHtml = `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-200 text-emerald-900 font-grid text-[11px] font-bold">${s.stepNum}</span>`;
-        }
-
-        const alignedSq = buildCommaAlignedCell(
-          s.intPart, s.decPart, maxDec, showCommaColumn, textClass, commaClass, padClass
-        );
-
-        rowsHtml += `
-          <tr class="${rowClass}">
-            <td class="py-2 pl-2.5 pr-1.5 whitespace-nowrap">${badgeHtml}</td>
-            <td class="py-2 px-2 whitespace-nowrap font-grid text-xs sm:text-sm ${aClass}">${s.aStr}</td>
-            <td class="py-2 px-2 whitespace-nowrap">${alignedSq}</td>
-            <td class="py-2 pl-2 pr-3 text-right whitespace-nowrap font-grid text-[11px] ${isCurrentBest ? 'text-emerald-800 font-bold' : 'text-slate-500'} ${heronState.showDiffColumn ? '' : 'hidden'}">
-              ${s.diffStr}
-            </td>
-          </tr>
-        `;
-      });
-
-      tbody.innerHTML = rowsHtml;
-
-      const targetCellHtml = targetParsed.isFraction
-        ? `<span class="font-grid text-xs sm:text-sm font-bold text-indigo-900">${escapeHtml(targetParsed.displayValue)}</span>`
-        : buildCommaAlignedCell(
-            targetParsed.intPart, targetParsed.decPart, maxDec, showCommaColumn,
-            'text-indigo-900', 'text-indigo-600', 'text-indigo-300'
-          );
-
-      tfoot.innerHTML = `
-        <tr class="bg-indigo-50/90 border-t-2 border-indigo-200">
-          <td class="py-2.5 pl-3 pr-2">
-            <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-indigo-600 text-white text-[10px] font-bold">=</span>
-          </td>
-          <td class="py-2.5 px-2 text-xs font-bold text-indigo-900">Ziel</td>
-          <td class="py-2.5 px-2 whitespace-nowrap">${targetCellHtml}</td>
-          <td class="py-2.5 pl-2 pr-3 text-right font-grid text-xs font-bold text-indigo-700 ${heronState.showDiffColumn ? '' : 'hidden'}">0</td>
-        </tr>
-      `;
-    }
-
-    function toSubscript(n) {
-      const map = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
-      return String(n).split('').map((c) => map[c] || c).join('');
-    }
-
-    /* =========================================================================
-     * LINK / QR-CODE-GENERATOR & GLOBALE ZIELZAHL & INITIALISIERUNG
-     * ========================================================================= */
-    function updateShareUrlOutput() {
-      const targetVal = document.getElementById('share-target-input').value.trim() || '2';
-      const onlyTrial = document.getElementById('share-only-trial').checked;
-
-      const base = window.location.href.split('?')[0].split('#')[0];
-      const params = new URLSearchParams();
-      params.set('ziel', targetVal);
-      if (onlyTrial) params.set('only', 'trial');
-
-      document.getElementById('share-url-output').value = `${base}?${params.toString()}`;
-      document.getElementById('share-copy-status').classList.add('hidden');
     }
 
     async function copyToClipboard(text) {
@@ -4304,15 +3175,6 @@
       if (isInitial || changed) {
         document.getElementById('number-input').value = '';
         submitTrialNumber('', { resetAll: true });
-
-        const bounds = suggestBisectionBounds(parsed);
-        document.getElementById('bisection-a0-input').value = bounds.a0;
-        document.getElementById('bisection-b0-input').value = bounds.b0;
-        initBisection(bounds.a0, bounds.b0);
-
-        const a0 = suggestHeronStart(parsed);
-        document.getElementById('heron-a0-input').value = a0;
-        initHeron(a0);
       }
     }
 
@@ -4327,11 +3189,6 @@
         document.getElementById('grid-annotation-canvas'),
         document.getElementById('grid-size-wrapper')
       );
-
-      // Tab-Buttons
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
 
       // Gemeinsame Zielzahl
       const globalTargetInput = document.getElementById('global-target-input');
@@ -4385,36 +3242,6 @@
         codeModal.classList.add('hidden');
       });
 
-      // --- Link / QR-Modal ---
-      const shareModal = document.getElementById('share-modal');
-      document.getElementById('btn-open-share-modal').addEventListener('click', () => {
-        document.getElementById('share-target-input').value = targetParsed ? targetParsed.displayValue : '2';
-        updateShareUrlOutput();
-        shareModal.classList.remove('hidden');
-      });
-      document.getElementById('btn-close-share-modal').addEventListener('click', () => shareModal.classList.add('hidden'));
-      shareModal.addEventListener('click', (e) => {
-        if (e.target === shareModal) shareModal.classList.add('hidden');
-      });
-      document.getElementById('share-target-input').addEventListener('input', updateShareUrlOutput);
-      document.getElementById('share-only-trial').addEventListener('change', updateShareUrlOutput);
-      document.getElementById('btn-copy-share-url').addEventListener('click', async () => {
-        const out = document.getElementById('share-url-output');
-        const status = document.getElementById('share-copy-status');
-        try {
-          const ok = await copyToClipboard(out.value);
-          if (!ok) {
-            out.select();
-            document.execCommand('copy');
-          }
-          status.classList.remove('hidden');
-        } catch (_) {
-          out.select();
-          document.execCommand('copy');
-          status.classList.remove('hidden');
-        }
-      });
-
       // --- Fenster 1: Ausprobieren ---
       const numberInput = document.getElementById('number-input');
       document.getElementById('trial-form').addEventListener('submit', (e) => {
@@ -4427,10 +3254,9 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (activeTab !== 'trial' || !trialState.pendingCalc) return;
+        if (!trialState.pendingCalc) return;
         const codeModalOpen = !document.getElementById('code-modal').classList.contains('hidden');
-        const shareModalOpen = !document.getElementById('share-modal').classList.contains('hidden');
-        if (codeModalOpen || shareModalOpen) return;
+        if (codeModalOpen) return;
 
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
@@ -4584,67 +3410,13 @@
         gridRo.observe(document.getElementById('grid-canvas-container'));
       }
 
-      // --- Fenster 2: Intervallhalbierung ---
-      document.getElementById('bisection-start-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        initBisection(
-          document.getElementById('bisection-a0-input').value,
-          document.getElementById('bisection-b0-input').value
-        );
-      });
-
-      document.getElementById('btn-choose-left').addEventListener('click', () => performBisectionChoice('left'));
-      document.getElementById('btn-choose-right').addEventListener('click', () => performBisectionChoice('right'));
-      document.getElementById('btn-bisection-auto').addEventListener('click', () => performBisectionChoice('auto'));
-      document.getElementById('btn-bisection-auto5').addEventListener('click', () => {
-        for (let i = 0; i < 5; i++) performBisectionChoice('auto');
-      });
-
-      document.getElementById('toggle-bisection-diff').addEventListener('change', (e) => {
-        bisectionState.showDiffColumn = e.target.checked;
-        renderBisectionTable();
-      });
-
-      // --- Fenster 3: Heron-Verfahren ---
-      document.getElementById('heron-start-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        initHeron(document.getElementById('heron-a0-input').value);
-      });
-
-      document.getElementById('btn-heron-next').addEventListener('click', performHeronStep);
-
-      document.getElementById('toggle-heron-diff').addEventListener('change', (e) => {
-        heronState.showDiffColumn = e.target.checked;
-        renderHeronTable();
-      });
-
-      document.querySelectorAll('.heron-dec-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          heronState.displayDecimals = parseInt(btn.dataset.heronDec, 10);
-          document.querySelectorAll('.heron-dec-btn').forEach((b) => {
-            b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
-            b.classList.add('text-slate-600');
-          });
-          btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-          btn.classList.remove('text-slate-600');
-          renderHeron();
-        });
-      });
-
-      // URL-Parameter auslesen (?ziel=..., ?only=trial, ?tab=..., ?code=...)
+      // URL-Parameter auslesen (?ziel=..., ?code=...)
       const urlParams = new URLSearchParams(window.location.search);
       const paramTarget = urlParams.get('ziel') || urlParams.get('target');
-      const paramOnly = urlParams.get('only') || urlParams.get('tabs');
-      const paramTab = urlParams.get('tab');
       const paramCode = urlParams.get('code');
 
       if (paramTarget) {
         globalTargetInput.value = paramTarget;
-      }
-
-      if (paramOnly === 'trial') {
-        document.getElementById('tab-btn-bisection').classList.add('hidden');
-        document.getElementById('tab-btn-heron').classList.add('hidden');
       }
 
       applyListFontStep();
@@ -4656,10 +3428,6 @@
 
       if (paramCode) {
         loadTrialCodeFromString(paramCode);
-      }
-
-      if (paramOnly !== 'trial' && paramTab && ['trial', 'bisection', 'heron'].includes(paramTab)) {
-        switchTab(paramTab);
       }
     });
   </script>
