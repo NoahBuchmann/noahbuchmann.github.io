@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quadratwurzel näherungsweise bestimmen</title>
+  <title>Quadratwurzel bestimmen</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -463,7 +463,7 @@
     <!-- Kompakte gemeinsame Kopfleiste: Titel + Ziel als Wurzel -->
     <header class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2">
-        <h1 class="text-sm sm:text-base font-bold text-slate-900">Aufgabe: Entwickle ein möglichst schnelles Verfahren zur Bestimmung der Quadratwurzel rechts.</h1>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Quadratwurzel bestimmen</h1>
       </div>
 
       <!-- Kompakte Zielzahl (als große Wurzel) -->
@@ -535,20 +535,25 @@
             </div>
           </div>
 
-          <!-- Schlanke Funktionszeile: Code | Rückgängig + Neu -->
-          <div class="px-3.5 sm:px-4 py-2 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-3">
+          <!-- Schlanke Funktionszeile: Code + dezenter Live-Code | Rückgängig + Neu -->
+          <div class="px-3.5 sm:px-4 py-2 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
               <button
                 type="button"
                 id="btn-open-code-modal"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition shrink-0"
                 title="Versuchsreihe als kurzen Code speichern oder laden"
               >
                 Code
               </button>
+              <span
+                id="inline-code-preview"
+                class="hidden font-grid text-xs font-medium tracking-wide text-slate-400 select-all truncate min-w-0"
+                title="Aktueller Code dieser Versuchsreihe"
+              ></span>
             </div>
 
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 id="btn-undo-trial"
@@ -2619,6 +2624,26 @@
       `;
     }
 
+    function updateInlineCodePreview() {
+      const el = document.getElementById('inline-code-preview');
+      if (!el) return;
+      if (trialState.attempts.length === 0 || !targetParsed) {
+        el.textContent = '';
+        el.title = 'Aktueller Code dieser Versuchsreihe';
+        el.classList.add('hidden');
+        return;
+      }
+      try {
+        const encoded = TrialCodeCodec.encode(trialState.attempts, targetParsed);
+        el.textContent = encoded.formatted;
+        el.title = `Aktueller Code: ${encoded.formatted}`;
+        el.classList.remove('hidden');
+      } catch (_) {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
     /**
      * Rendert die linke Versuchsliste (ohne Beste/Abstand, linksbündig, markierbar).
      */
@@ -2631,6 +2656,7 @@
 
       countBadge.textContent = String(trialState.attempts.length);
       undoBtn.disabled = trialState.attempts.length === 0;
+      updateInlineCodePreview();
 
       const maxCandIntLen = Math.max(
         1,
