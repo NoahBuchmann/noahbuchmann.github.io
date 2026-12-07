@@ -457,13 +457,18 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body class="bg-slate-100 text-slate-800 min-h-screen transition-colors duration-200">
   <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3">
 
     <!-- Kompakte gemeinsame Kopfleiste: Titel + Ziel als Wurzel -->
-    <header class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <header id="app-header" class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 transition-colors duration-200">
       <div class="flex items-center gap-2">
         <h1 class="text-sm sm:text-base font-bold text-slate-900">Quadratwurzel bestimmen</h1>
+        <span
+          id="teacher-mode-badge"
+          class="hidden inline-flex items-center justify-center w-6 h-6 rounded-lg bg-rose-600 text-white font-grid text-xs font-bold shadow-sm"
+          title="Lehrermodus aktiv (automatische Berechnung)"
+        >L</span>
       </div>
 
       <!-- Kompakte Zielzahl (als große Wurzel) -->
@@ -794,6 +799,23 @@
           <p class="text-[11px] text-slate-500">Groß-/Kleinschreibung beachten (ohne <span class="font-grid">0, O, I, l</span>).</p>
           <div id="code-load-error" class="hidden px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200"></div>
         </form>
+      </div>
+    </div>
+
+    <!-- Modal: Bestätigung beim Ändern der Zielzahl -->
+    <div id="target-change-modal" class="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="target-change-modal-title">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 id="target-change-modal-title" class="text-base font-bold text-slate-900">Zielzahl ändern?</h3>
+          <button type="button" id="btn-close-target-change-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition">✕</button>
+        </div>
+
+        <p id="target-change-modal-text" class="text-sm text-slate-600 leading-relaxed"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="btn-cancel-target-change" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">Abbrechen</button>
+          <button type="button" id="btn-confirm-target-change" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">Ziel ändern &amp; löschen</button>
+        </div>
       </div>
     </div>
 
@@ -1909,6 +1931,7 @@
       attempts: [],          // [{ id, stepNum, model, markColor }]
       activeAttemptId: null, // ID des aktuell rechts angezeigten Versuchs
       pendingCalc: null,     // Offene Rechnung vor dem automatischen Überprüfen
+      teacherMode: false,    // Lehrermodus: direkt automatisch berechnen & übertragen
       flashTimer: null,
       showAllDecimals: false,
       layoutMode: 'split',   // 'list-full' | 'split' | 'grid-full'
@@ -1921,6 +1944,8 @@
       gridMarkTool: 'pen-red',
       nextId: 1
     };
+
+    let pendingTargetChange = null;
 
     function getTrialAttemptById(id) {
       return trialState.attempts.find((a) => a.id === id) || null;
@@ -2209,9 +2234,74 @@
       };
     }
 
+    function syncTeacherModeUI() {
+      const isTeacher = Boolean(trialState.teacherMode);
+      const bodyEl = document.body;
+      const headerEl = document.getElementById('app-header');
+      const targetInputEl = document.getElementById('global-target-input');
+      const badgeEl = document.getElementById('teacher-mode-badge');
+
+      if (bodyEl) {
+        bodyEl.classList.toggle('bg-slate-100', !isTeacher);
+        bodyEl.classList.toggle('bg-rose-50', isTeacher);
+      }
+
+      if (headerEl) {
+        headerEl.classList.toggle('bg-white', !isTeacher);
+        headerEl.classList.toggle('border-slate-200', !isTeacher);
+        headerEl.classList.toggle('bg-rose-100/80', isTeacher);
+        headerEl.classList.toggle('border-rose-300', isTeacher);
+      }
+
+      if (targetInputEl) {
+        targetInputEl.classList.toggle('bg-indigo-50/60', !isTeacher);
+        targetInputEl.classList.toggle('bg-white/90', isTeacher);
+      }
+
+      if (badgeEl) {
+        badgeEl.classList.toggle('hidden', !isTeacher);
+      }
+
+      document.title = isTeacher ? 'Quadratwurzel bestimmen (L)' : 'Quadratwurzel bestimmen';
+    }
+
+    function commitTrialAttempt(model, options = {}) {
+      const { clearGridOverlay = false } = options;
+      const newAttempt = {
+        id: trialState.nextId++,
+        stepNum: trialState.attempts.length + 1,
+        model,
+        markColor: null
+      };
+      trialState.attempts.push(newAttempt);
+      trialState.activeAttemptId = newAttempt.id;
+      trialState.pendingCalc = null;
+
+      // Eingabefeld mit der geprüften Zahl belassen
+      document.getElementById('number-input').value = model.isNegative
+        ? `-${model.displayValue}`
+        : model.displayValue;
+
+      if (clearGridOverlay && gridOverlay) gridOverlay.clear();
+      syncKeypadTargetUI();
+      renderTrialActiveGrid();
+      renderTrialHistory({ scrollToBottom: true });
+      updateGridNavArrows();
+      setInspectorText('✓ Automatisch berechnet und in die Versuche übertragen.', 'success');
+      triggerGridFlash('success');
+    }
+
+    function setTeacherMode(enabled) {
+      trialState.teacherMode = Boolean(enabled);
+      if (trialState.teacherMode && trialState.pendingCalc) {
+        commitTrialAttempt(trialState.pendingCalc.model);
+      }
+      syncTeacherModeUI();
+    }
+
     /**
      * Bereitet eine schriftliche Quadrierungsaufgabe vor (Endergebnis wird erst nach Überprüfen übertragen)
-     * oder setzt bei resetAll komplett zurück.
+     * bzw. überträgt im Lehrermodus direkt automatisch, oder setzt bei resetAll komplett zurück.
      */
     function submitTrialNumber(rawStr, options = {}) {
       const { resetAll = false } = options;
@@ -2241,6 +2331,11 @@
       hideTrialInputFeedback();
 
       const model = buildSquareGridModel(parsed);
+      if (trialState.teacherMode) {
+        commitTrialAttempt(model, { clearGridOverlay: true });
+        return;
+      }
+
       const editableCols = model.resultCols.slice(0, 3);
       const lastEditableCol = editableCols[editableCols.length - 1];
 
@@ -3184,9 +3279,76 @@
       return false;
     }
 
+    function buildTargetChangeSummary() {
+      const count = trialState.attempts.length;
+      const hasPending = Boolean(trialState.pendingCalc);
+      if (count > 0 && hasPending) {
+        const prefix = count === 1 ? 'der bisherige Versuch' : `alle bisherigen ${count} Versuche`;
+        return { verb: 'werden', object: `${prefix} sowie die offene Rechnung` };
+      }
+      if (count === 1) {
+        return { verb: 'wird', object: 'der bisherige Versuch' };
+      }
+      if (count > 1) {
+        return { verb: 'werden', object: `alle bisherigen ${count} Versuche` };
+      }
+      return { verb: 'wird', object: 'die aktuelle offene Rechnung' };
+    }
+
+    function openTargetChangeModal(parsed, toggleTeacher = false) {
+      pendingTargetChange = { parsed, toggleTeacher };
+      const modal = document.getElementById('target-change-modal');
+      const textEl = document.getElementById('target-change-modal-text');
+      const summary = buildTargetChangeSummary();
+      const oldLabel = targetParsed ? targetParsed.displayValue : '';
+      textEl.textContent = `Wenn du die Zielzahl von √${oldLabel} auf √${parsed.displayValue} änderst, ${summary.verb} ${summary.object} gelöscht.`;
+      modal.classList.remove('hidden');
+    }
+
+    function cancelTargetChangeModal() {
+      pendingTargetChange = null;
+      document.getElementById('target-change-modal').classList.add('hidden');
+      const targetInputEl = document.getElementById('global-target-input');
+      if (targetInputEl && targetParsed) {
+        targetInputEl.value = targetParsed.displayValue;
+      }
+      document.getElementById('global-target-error').classList.add('hidden');
+    }
+
+    function confirmTargetChangeModal() {
+      if (!pendingTargetChange) return;
+      const next = pendingTargetChange;
+      pendingTargetChange = null;
+      document.getElementById('target-change-modal').classList.add('hidden');
+
+      targetParsed = next.parsed;
+      const targetInputEl = document.getElementById('global-target-input');
+      if (targetInputEl) {
+        targetInputEl.value = next.parsed.displayValue;
+      }
+      document.getElementById('number-input').value = '';
+      submitTrialNumber('', { resetAll: true });
+
+      if (next.toggleTeacher) {
+        setTeacherMode(!trialState.teacherMode);
+      }
+    }
+
     function applyGlobalTarget(rawTarget, isInitial = false) {
       const errEl = document.getElementById('global-target-error');
-      const parsed = parseTargetInput(rawTarget);
+      const targetInputEl = document.getElementById('global-target-input');
+      const trimmed = (rawTarget || '').trim();
+      const hasTeacherFlag = /L$/.test(trimmed);
+      const cleanedTarget = hasTeacherFlag ? trimmed.replace(/\s*L$/, '').trim() : trimmed;
+
+      if (hasTeacherFlag && cleanedTarget === '' && targetParsed) {
+        errEl.classList.add('hidden');
+        if (targetInputEl) targetInputEl.value = targetParsed.displayValue;
+        setTeacherMode(!trialState.teacherMode);
+        return;
+      }
+
+      const parsed = parseTargetInput(cleanedTarget);
 
       if (parsed.error) {
         errEl.textContent = parsed.error;
@@ -3196,11 +3358,25 @@
 
       errEl.classList.add('hidden');
       const changed = !targetParsed || targetParsed.displayValue !== parsed.displayValue;
+      const hasExistingWork = trialState.attempts.length > 0 || Boolean(trialState.pendingCalc);
+
+      if (!isInitial && changed && hasExistingWork) {
+        openTargetChangeModal(parsed, hasTeacherFlag);
+        return;
+      }
+
       targetParsed = parsed;
+      if (targetInputEl && (hasTeacherFlag || isInitial)) {
+        targetInputEl.value = parsed.displayValue;
+      }
 
       if (isInitial || changed) {
         document.getElementById('number-input').value = '';
         submitTrialNumber('', { resetAll: true });
+      }
+
+      if (hasTeacherFlag) {
+        setTeacherMode(!trialState.teacherMode);
       }
     }
 
@@ -3218,12 +3394,25 @@
 
       // Gemeinsame Zielzahl
       const globalTargetInput = document.getElementById('global-target-input');
-      globalTargetInput.addEventListener('change', () => applyGlobalTarget(globalTargetInput.value));
+      globalTargetInput.addEventListener('change', () => {
+        if (pendingTargetChange) return;
+        applyGlobalTarget(globalTargetInput.value);
+      });
       globalTargetInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
           applyGlobalTarget(globalTargetInput.value);
+          globalTargetInput.blur();
         }
+      });
+
+      // --- Modal: Zielzahl-Änderung bestätigen ---
+      const targetChangeModal = document.getElementById('target-change-modal');
+      document.getElementById('btn-close-target-change-modal').addEventListener('click', cancelTargetChangeModal);
+      document.getElementById('btn-cancel-target-change').addEventListener('click', cancelTargetChangeModal);
+      document.getElementById('btn-confirm-target-change').addEventListener('click', confirmTargetChangeModal);
+      targetChangeModal.addEventListener('click', (e) => {
+        if (e.target === targetChangeModal) cancelTargetChangeModal();
       });
 
       // --- Code-Modal (Speichern & Laden) ---
@@ -3280,9 +3469,16 @@
       });
 
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && pendingTargetChange) {
+          e.preventDefault();
+          cancelTargetChangeModal();
+          return;
+        }
+
         if (!trialState.pendingCalc) return;
         const codeModalOpen = !document.getElementById('code-modal').classList.contains('hidden');
-        if (codeModalOpen) return;
+        const targetModalOpen = !document.getElementById('target-change-modal').classList.contains('hidden');
+        if (codeModalOpen || targetModalOpen) return;
 
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
@@ -3449,6 +3645,7 @@
       syncListMarkUI();
       syncGridMarkUI();
       syncKeypadTargetUI();
+      syncTeacherModeUI();
       applyLayoutState();
       applyGlobalTarget(globalTargetInput.value || '2', true);
 
