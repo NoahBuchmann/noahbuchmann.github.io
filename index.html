@@ -462,17 +462,21 @@
 
     <!-- Kompakte gemeinsame Kopfleiste: Titel + Ziel als Wurzel -->
     <header id="app-header" class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 transition-colors duration-200">
-      <div class="flex items-center gap-2">
-        <h1 class="text-sm sm:text-base font-bold text-slate-900">Entwickelt eine Vorgehensweise zur Bestimmung der Quadratwurzel rechts.</h1>
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+        <h1 class="text-sm sm:text-base font-bold text-slate-900">Entwickelt eine Vorgehensweise zur Bestimmung der Quadratwurzel von <span id="heading-target-value">2</span>.</h1>
+        <span class="hidden md:inline text-slate-400/70 select-none" aria-hidden="true">|</span>
+        <span class="text-xs sm:text-[13px] font-normal text-slate-500">
+          <span class="font-medium text-slate-600">Tipp:</span> Geht strategisch vor.
+        </span>
         <span
           id="teacher-mode-badge"
-          class="hidden inline-flex items-center justify-center w-6 h-6 rounded-lg bg-rose-600 text-white font-grid text-xs font-bold shadow-sm"
+          class="hidden inline-flex items-center justify-center w-6 h-6 rounded-lg bg-rose-600 text-white font-grid text-xs font-bold shadow-sm shrink-0"
           title="Lehrermodus aktiv (automatische Berechnung)"
         >L</span>
       </div>
 
       <!-- Kompakte Zielzahl (als große Wurzel) -->
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <label for="global-target-input" class="text-xs font-bold uppercase tracking-wide text-indigo-700">Ziel</label>
         <div class="radical-input-wrap" title="Zielwert unter der Wurzel eingeben (z. B. 2, 3, 2,5 oder 7/9)">
           <svg class="radical-svg" viewBox="0 0 22 40" width="22" height="40" aria-hidden="true">
@@ -3315,6 +3319,13 @@
       document.getElementById('global-target-error').classList.add('hidden');
     }
 
+    function syncHeadingTargetValue() {
+      const el = document.getElementById('heading-target-value');
+      if (el && targetParsed) {
+        el.textContent = targetParsed.displayValue;
+      }
+    }
+
     function confirmTargetChangeModal() {
       if (!pendingTargetChange) return;
       const next = pendingTargetChange;
@@ -3322,6 +3333,7 @@
       document.getElementById('target-change-modal').classList.add('hidden');
 
       targetParsed = next.parsed;
+      syncHeadingTargetValue();
       const targetInputEl = document.getElementById('global-target-input');
       if (targetInputEl) {
         targetInputEl.value = next.parsed.displayValue;
@@ -3366,6 +3378,7 @@
       }
 
       targetParsed = parsed;
+      syncHeadingTargetValue();
       if (targetInputEl && (hasTeacherFlag || isInitial)) {
         targetInputEl.value = parsed.displayValue;
       }
